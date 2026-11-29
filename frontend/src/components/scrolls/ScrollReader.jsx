@@ -54,9 +54,12 @@ export default function ScrollReader({
   const bodyFontSize = bodyLen > 70
     ? 'clamp(1.0rem, 3.2vw, 1.6rem)'
     : 'clamp(1.3rem, 4.5vw, 2.2rem)';
-  // Tall enough to hold a full 300-char scroll at the medium size without the
-  // textarea scrolling (≈4 lines more room than before).
-  const editRows = bodyLen > 70 ? 11 : 8;
+  // Size the textarea to its actual content (≈26 chars/line) plus a spare line,
+  // so it grows line-by-line as you type and stays vertically centred — never
+  // reserving a tall empty block (which floated the text too high) nor showing a
+  // scrollbar. Caps at 12 lines, enough for a full 300-char scroll.
+  const estLines = bodyText.split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 26)), 0);
+  const editRows = Math.min(12, Math.max(3, estLines + 1));
 
   return (
     <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-3" onClick={onClose}>
@@ -82,7 +85,7 @@ export default function ScrollReader({
         {/* Message centred in the frame; destination + distance beneath (footer) */}
         <div
           className="absolute inset-x-0 flex flex-col items-center text-center"
-          style={{ top: '15%', bottom: '24%', paddingLeft: '16.5%', paddingRight: '16.5%' }}
+          style={{ top: '18%', bottom: '24%', paddingLeft: '16.5%', paddingRight: '16.5%' }}
         >
           <div className="flex w-full flex-1 flex-col items-center justify-center">
             {editable ? (
