@@ -476,6 +476,7 @@ const COUNTRY_PHRASES = {
   Iraq: 'Between Iraq and a hard place...',
   Kuwait: 'Just Ku-wait and see… my face next week.',
   'United Arab Emirates': 'Emirate-ing south for Katie James',
+  Oman: 'O-man, I think I can see a Muscat down there...',
   'Arabian Sea': 'Araaabian flights amiright?!',
   India: 'Head India clouds, thinking about that butt hole',
 };
