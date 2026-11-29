@@ -482,6 +482,7 @@ const COUNTRY_PHRASES = {
   Agumbe: 'A-gum-be so tired when I get to Puducherry',
   Kenkere: 'At this point, I bet David is Kenkere-ly missing you by now...',
   India: 'Head India clouds, thinking about that butt hole',
+  Puducherry: "You've absolutely poo'd your cherry. Cherries are officially out.",
 };
 // Rotating verbs for countries without a bespoke line, so a many-beat flight
 // doesn't repeat the same phrasing; the very first beat gets a "Setting out" opener.
