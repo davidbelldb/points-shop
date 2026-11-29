@@ -327,53 +327,102 @@ function EnabledToggle({ enabled, onSaved }) {
   );
 }
 
-/* Opens the current live (in-flight) scroll in the REAL reader, with its body
-   shown, so you can preview exactly what the recipient will see the moment it
-   lands — background, font, text buffer and sizing all live. Uses the same
-   settings the app renders with. */
+/* The current live (in-flight) scroll: load it, edit its body in place, save
+   (cap-enforced, in-flight only), and open the REAL reader to preview exactly
+   what the recipient will see on arrival — background, font, buffer and sizing
+   all live. The body is editable right up until the crow lands. */
 function LiveScrollPreview({ settings }) {
   const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [scroll, setScroll] = useState(null);
+  const [draft, setDraft] = useState('');
   const [open, setOpen] = useState(false);
   const [msg, setMsg] = useState(null);
 
-  async function preview() {
+  const cap = Number(settings?.max_chars) || 300;
+  const len = draft.replace(/\n/g, '').length;
+  const dirty = scroll && draft !== (scroll.body || '');
+
+  async function load() {
     setLoading(true); setMsg(null);
     try {
       const { scroll: s } = await api.scrolls.livePreview();
-      if (!s) { setMsg('No scroll is in flight right now.'); return; }
-      setScroll(s);
-      setOpen(true);
+      if (!s) { setScroll(null); setMsg('No scroll is in flight right now.'); return; }
+      setScroll(s); setDraft(s.body || '');
     } catch (e) {
       setMsg(e.message || 'Could not load the live scroll.');
     } finally { setLoading(false); }
   }
 
+  async function save() {
+    if (!scroll || !dirty || saving) return;
+    setSaving(true); setMsg(null);
+    try {
+      const { scroll: s } = await api.scrolls.editScrollBody(scroll.id, draft);
+      setScroll(s); setDraft(s.body || '');
+      setMsg('Saved — her scroll now reads the new text.');
+    } catch (e) {
+      setMsg(e.message || 'Could not save.');
+    } finally { setSaving(false); }
+  }
+
+  // Preview uses the unsaved draft so you can eyeball edits before committing.
+  const previewScroll = scroll ? { ...scroll, body: draft } : null;
+
   return (
     <div className="rounded-xl border border-sky-300 bg-sky-50 p-3">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-semibold text-sky-900">Preview the live scroll</p>
+          <p className="text-sm font-semibold text-sky-900">Live scroll — edit &amp; preview</p>
           <p className="text-xs text-sky-700">
-            Opens the current in-flight scroll in the real reader (body shown) — what she’ll see on arrival.
+            Rewrite the in-flight message and see it in the real reader. Editable until the crow lands.
           </p>
         </div>
         <button
-          onClick={preview}
+          onClick={load}
           disabled={loading}
           className="shrink-0 rounded-full bg-sky-600 px-4 py-1.5 text-xs font-semibold text-white transition active:scale-95 disabled:opacity-40"
         >
-          {loading ? '…' : '👁 Preview'}
+          {loading ? '…' : scroll ? '↻ Reload' : 'Load'}
         </button>
       </div>
+
       {scroll && (
-        <p className="mt-2 text-[11px] text-sky-700">
-          To {scroll.recipient_name || scroll.recipient_username || 'recipient'} · {scroll.body?.length ?? 0} chars · {Math.round(scroll.distance_km || 0).toLocaleString()} km
-        </p>
+        <div className="mt-3 space-y-2">
+          <p className="text-[11px] text-sky-700">
+            To {scroll.recipient_name || scroll.recipient_username || 'recipient'} · {Math.round(scroll.distance_km || 0).toLocaleString()} km
+          </p>
+          <textarea
+            value={draft}
+            onChange={(e) => setDraft(e.target.value.slice(0, cap))}
+            rows={5}
+            className="block w-full resize-none rounded-md border border-sky-300 bg-white px-2 py-1.5 text-sm focus:border-sky-500 focus:outline-none"
+          />
+          <div className="flex items-center justify-between">
+            <span className={`text-[11px] ${len >= cap ? 'text-red-600' : 'text-sky-600'}`}>{len}/{cap}</span>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setOpen(true)}
+                className="rounded-md border border-sky-400 px-3 py-1 text-xs font-semibold text-sky-700 transition active:scale-95"
+              >
+                👁 Preview
+              </button>
+              <button
+                onClick={save}
+                disabled={!dirty || saving}
+                className="rounded-md bg-sky-600 px-4 py-1 text-xs font-semibold text-white transition active:scale-95 disabled:opacity-40"
+              >
+                {saving ? 'Saving…' : 'Save'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
+
       {msg && <p className="mt-2 text-xs text-sky-800">{msg}</p>}
-      {open && scroll && (
-        <ScrollReader scroll={scroll} settings={settings || {}} onClose={() => setOpen(false)} />
+
+      {open && previewScroll && (
+        <ScrollReader scroll={previewScroll} settings={settings || {}} onClose={() => setOpen(false)} />
       )}
     </div>
   );

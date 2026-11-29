@@ -1013,6 +1013,49 @@ export async function getLiveScrollPreview() {
   return rows[0] ?? null;
 }
 
+// Admin-only: rewrite the body of a scroll that is still in flight (its crow
+// hasn't landed, so the recipient has never seen the text). Enforces the live
+// max_chars cap. Returns the updated row, or throws a 4xx on a bad id / cap /
+// already-delivered scroll. Delivered scrolls are immutable — once she's read
+// it, history stands.
+export async function updateScrollBody(scrollId, body) {
+  const text = String(body ?? '').trim();
+  if (!text) { const e = new Error('Scroll body required'); e.statusCode = 400; throw e; }
+  const settings = await getSettings();
+  const cap = Number(settings?.max_chars) || 300;
+  if (text.length > cap) {
+    const e = new Error(`Scroll exceeds ${cap} characters`); e.statusCode = 400; throw e;
+  }
+  const { rows } = await query(
+    `UPDATE scrolls
+        SET body = $2
+      WHERE id = $1 AND from_label IS NULL AND deliver_at > NOW()
+      RETURNING id`,
+    [scrollId, text],
+  );
+  if (!rows[0]) {
+    const e = new Error('No such in-flight scroll (it may have already landed)');
+    e.statusCode = 404; throw e;
+  }
+  return getLiveScrollPreviewById(scrollId);
+}
+
+// Re-fetch one scroll in the same shape as getLiveScrollPreview (body shown),
+// for returning the freshly-saved row to the admin editor.
+async function getLiveScrollPreviewById(scrollId) {
+  const { rows } = await query(
+    `SELECT s.*,
+            a.name AS sender_name, a.username AS sender_username,
+            r.name AS recipient_name, r.username AS recipient_username
+       FROM scrolls s
+       JOIN accounts a ON a.id = s.sender_id
+       JOIN accounts r ON r.id = s.recipient_id
+      WHERE s.id = $1`,
+    [scrollId],
+  );
+  return rows[0] ?? null;
+}
+
 // Every scroll between two people, both directions, oldest first — the native
 // Messages thread. Forecast scrolls (from_label set) stay out; they belong to
 // the tracker. A scroll you've been sent keeps its body hidden until its crow

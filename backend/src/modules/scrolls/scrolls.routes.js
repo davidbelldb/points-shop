@@ -1,7 +1,7 @@
 import {
   getSettings, getFrames, updateSettings, replaceFrames,
   createScroll, listReceived, listIncoming, listThread, unreadCount, markRead, resolveDueScrolls,
-  getActiveCrowFlights, listPerchScrolls, getScrollFlight, markSeen, getLiveScrollPreview,
+  getActiveCrowFlights, listPerchScrolls, getScrollFlight, markSeen, getLiveScrollPreview, updateScrollBody,
   streetsAlong, streetMessage, WAYPOINT_FRACS, LANDING_FRAC,
   haversineKm, flightSeconds,
   pushStreetSubtitleUpdates, reissueStaleCrowActivities, saveLiveActivityToken,
@@ -72,6 +72,18 @@ export default async function scrollRoutes(fastify) {
   fastify.get('/api/scrolls/admin/live-preview', async (req, reply) => {
     if (!isAdmin(req)) return reply.code(403).send({ error: 'Admin only' });
     return { scroll: await getLiveScrollPreview() };
+  });
+
+  // Admin-only: rewrite an in-flight scroll's body (what the recipient will read
+  // on arrival). Only works while the crow is still flying. body: { body }
+  fastify.put('/api/scrolls/admin/:id/body', async (req, reply) => {
+    if (!isAdmin(req)) return reply.code(403).send({ error: 'Admin only' });
+    try {
+      const scroll = await updateScrollBody(req.params.id, req.body?.body);
+      return { scroll };
+    } catch (e) {
+      return reply.code(e.statusCode || 400).send({ error: e.message || 'Could not update scroll' });
+    }
   });
 
   // ----- Daily weather forecast scroll (admin-only config) -----
