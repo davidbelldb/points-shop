@@ -55,11 +55,12 @@ export default function ScrollReader({
     ? 'clamp(1.0rem, 3.2vw, 1.6rem)'
     : 'clamp(1.3rem, 4.5vw, 2.2rem)';
   // Size the textarea to its actual content (≈26 chars/line) plus a spare line,
-  // so it grows line-by-line as you type and stays vertically centred — never
-  // reserving a tall empty block (which floated the text too high) nor showing a
-  // scrollbar. Caps at 12 lines, enough for a full 300-char scroll.
+  // so it grows line-by-line as you type — never reserving a tall empty block
+  // (which floated the text too high) nor showing a scrollbar. Caps at 14 lines,
+  // enough to show a full 300-char scroll (incl. paragraph breaks + signature)
+  // right down to the last line.
   const estLines = bodyText.split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 26)), 0);
-  const editRows = Math.min(12, Math.max(3, estLines + 1));
+  const editRows = Math.min(14, Math.max(3, estLines + 1));
 
   return (
     <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-3" onClick={onClose}>
