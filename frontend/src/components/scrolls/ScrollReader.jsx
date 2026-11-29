@@ -85,9 +85,9 @@ export default function ScrollReader({
         {/* Message centred in the frame; destination + distance beneath (footer) */}
         <div
           className="absolute inset-x-0 flex flex-col items-center text-center"
-          style={{ top: '18%', bottom: '24%', paddingLeft: '16.5%', paddingRight: '16.5%' }}
+          style={{ top: '24%', bottom: '24%', paddingLeft: '16.5%', paddingRight: '16.5%' }}
         >
-          <div className="flex w-full flex-1 flex-col items-center justify-center">
+          <div className="flex w-full flex-1 flex-col items-center justify-start">
             {editable ? (
               <>
                 <textarea
