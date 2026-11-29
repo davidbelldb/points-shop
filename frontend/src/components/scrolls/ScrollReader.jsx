@@ -47,16 +47,16 @@ export default function ScrollReader({
     ? `${scroll.dest_label || 'parts unknown'}${scroll.distance_km ? ` · ${Math.round(scroll.distance_km).toLocaleString()} km` : ''}`
     : null;
 
-  // Mirror the composer: longer messages render smaller so up to 300 characters
-  // still fit inside the parchment frame. Three tiers — short, medium, and a
-  // tighter tier for long (200+ char) scrolls so they don't overspill the frame.
+  // Mirror the composer, but with the enlarged text area the medium size now
+  // holds all the way to the 300-char cap — adding words fills the extra lines
+  // rather than shrinking the text. Only a <70-char note renders at the big size.
   const bodyLen = bodyText.replace(/\n/g, '').length;
-  const bodyFontSize = bodyLen > 200
-    ? 'clamp(0.8rem, 2.5vw, 1.2rem)'
-    : bodyLen > 70
-      ? 'clamp(1.0rem, 3.2vw, 1.6rem)'
-      : 'clamp(1.3rem, 4.5vw, 2.2rem)';
-  const editRows = bodyLen > 200 ? 8 : bodyLen > 70 ? 6 : 4;
+  const bodyFontSize = bodyLen > 70
+    ? 'clamp(1.0rem, 3.2vw, 1.6rem)'
+    : 'clamp(1.3rem, 4.5vw, 2.2rem)';
+  // Tall enough to hold a full 300-char scroll at the medium size without the
+  // textarea scrolling (≈4 lines more room than before).
+  const editRows = bodyLen > 70 ? 11 : 8;
 
   return (
     <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-3" onClick={onClose}>
@@ -82,7 +82,7 @@ export default function ScrollReader({
         {/* Message centred in the frame; destination + distance beneath (footer) */}
         <div
           className="absolute inset-x-0 flex flex-col items-center text-center"
-          style={{ top: '20%', bottom: '24%', paddingLeft: '16.5%', paddingRight: '16.5%' }}
+          style={{ top: '15%', bottom: '24%', paddingLeft: '16.5%', paddingRight: '16.5%' }}
         >
           <div className="flex w-full flex-1 flex-col items-center justify-center">
             {editable ? (
