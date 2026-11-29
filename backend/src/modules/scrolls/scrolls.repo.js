@@ -916,7 +916,7 @@ export async function createScroll({
   if (!text) { const e = new Error('Scroll body required'); e.statusCode = 400; throw e; }
 
   const settings = await getSettings();
-  if (!skipMaxChars && settings?.max_chars && text.length > settings.max_chars) {
+  if (!skipMaxChars && settings?.max_chars && text.replace(/\n/g, '').length > settings.max_chars) {
     const e = new Error(`Scroll exceeds ${settings.max_chars} characters`);
     e.statusCode = 400; throw e;
   }
@@ -1023,7 +1023,7 @@ export async function updateScrollBody(scrollId, body) {
   if (!text) { const e = new Error('Scroll body required'); e.statusCode = 400; throw e; }
   const settings = await getSettings();
   const cap = Number(settings?.max_chars) || 300;
-  if (text.length > cap) {
+  if (text.replace(/\n/g, '').length > cap) {
     const e = new Error(`Scroll exceeds ${cap} characters`); e.statusCode = 400; throw e;
   }
   const { rows } = await query(

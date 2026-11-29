@@ -5,6 +5,19 @@ const SCROLL_W = 1360;
 const SCROLL_H = 1542;
 const PARCHMENT_FALLBACK = 'linear-gradient(155deg, #f3e7c6 0%, #e8d39c 55%, #dcc488 100%)';
 
+// Cap the message at `cap` VISIBLE characters — manual line breaks are kept but
+// never counted (mirrors the composer's capMessage), so formatting newlines
+// don't eat into the character budget.
+function capBody(input, cap) {
+  let count = 0; let out = '';
+  for (const ch of String(input).replace(/\r\n?/g, '\n')) {
+    if (ch === '\n') { out += ch; continue; }
+    if (count >= cap) break;
+    out += ch; count += 1;
+  }
+  return out;
+}
+
 function formatSent(ts) {
   try {
     return new Date(ts).toLocaleString(undefined, {
@@ -56,11 +69,11 @@ export default function ScrollReader({
     : 'clamp(1.3rem, 4.5vw, 2.2rem)';
   // Size the textarea to its actual content (≈26 chars/line) plus a spare line,
   // so it grows line-by-line as you type — never reserving a tall empty block
-  // (which floated the text too high) nor showing a scrollbar. Caps at 14 lines,
-  // enough to show a full 300-char scroll (incl. paragraph breaks + signature)
-  // right down to the last line.
+  // (which floated the text too high) nor showing a scrollbar. Caps at 16 lines,
+  // enough for a full 300 VISIBLE chars plus several formatting line breaks (which
+  // don't count toward the cap), shown right down to the last line.
   const estLines = bodyText.split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 26)), 0);
-  const editRows = Math.min(14, Math.max(3, estLines + 1));
+  const editRows = Math.min(16, Math.max(3, estLines + 1));
 
   return (
     <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-3" onClick={onClose}>
@@ -94,7 +107,7 @@ export default function ScrollReader({
                 <textarea
                   autoFocus
                   value={draft}
-                  onChange={(e) => onDraftChange?.(e.target.value.slice(0, cap))}
+                  onChange={(e) => onDraftChange?.(capBody(e.target.value, cap))}
                   placeholder="Pen thy message…"
                   rows={editRows}
                   className="scroll-gradient-text w-full resize-none bg-transparent text-center focus:outline-none"
