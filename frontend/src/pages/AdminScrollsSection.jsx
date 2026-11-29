@@ -337,6 +337,7 @@ function LiveScrollPreview({ settings }) {
   const [scroll, setScroll] = useState(null);
   const [draft, setDraft] = useState('');
   const [open, setOpen] = useState(false);
+  const [readOpen, setReadOpen] = useState(false);
   const [msg, setMsg] = useState(null);
 
   const cap = Number(settings?.max_chars) || 320;
@@ -391,12 +392,20 @@ function LiveScrollPreview({ settings }) {
           <p className="text-[11px] text-sky-700">
             To {scroll.recipient_name || scroll.recipient_username || 'recipient'} · {len}/{cap} chars · {Math.round(scroll.distance_km || 0).toLocaleString()} km{dirty ? ' · unsaved' : ''}
           </p>
-          <button
-            onClick={() => { setDraft(scroll.body || ''); setOpen(true); }}
-            className="shrink-0 rounded-md bg-sky-600 px-4 py-1.5 text-xs font-semibold text-white transition active:scale-95"
-          >
-            ✍️ Edit on parchment
-          </button>
+          <div className="flex shrink-0 gap-2">
+            <button
+              onClick={() => setReadOpen(true)}
+              className="rounded-md border border-sky-400 px-3 py-1.5 text-xs font-semibold text-sky-700 transition active:scale-95"
+            >
+              👁 As she’ll see it
+            </button>
+            <button
+              onClick={() => { setDraft(scroll.body || ''); setOpen(true); }}
+              className="rounded-md bg-sky-600 px-4 py-1.5 text-xs font-semibold text-white transition active:scale-95"
+            >
+              ✍️ Edit on parchment
+            </button>
+          </div>
         </div>
       )}
 
@@ -414,6 +423,16 @@ function LiveScrollPreview({ settings }) {
           cap={cap}
           savedMsg={!dirty && !saving ? 'saved' : null}
           onClose={() => setOpen(false)}
+        />
+      )}
+
+      {/* Her exact view: the identical reader in read-only mode, rendering the
+          SAVED body — byte-for-byte what lands in her chat on arrival. */}
+      {readOpen && scroll && (
+        <ScrollReader
+          scroll={scroll}
+          settings={settings || {}}
+          onClose={() => setReadOpen(false)}
         />
       )}
     </div>
