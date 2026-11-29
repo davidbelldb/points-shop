@@ -126,7 +126,7 @@ export default function ScrollReader({
               anything. Top-anchored, like a letter. */}
           <div
             className="absolute inset-x-0 overflow-y-auto"
-            style={{ top: '25%', bottom: '28%', paddingLeft: '16.5%', paddingRight: '16.5%' }}
+            style={{ top: '25%', bottom: '23%', paddingLeft: '13%', paddingRight: '13%' }}
           >
             {editable ? (
               <textarea
@@ -145,7 +145,7 @@ export default function ScrollReader({
           {/* Footer PINNED above the seal: char counter (edit) + destination/distance. */}
           <div
             className="absolute inset-x-0 flex flex-col items-center text-center"
-            style={{ bottom: '22%', paddingLeft: '12%', paddingRight: '12%', fontFamily: font }}
+            style={{ bottom: '18%', paddingLeft: '12%', paddingRight: '12%', fontFamily: font }}
           >
             {editable && (
               <span style={{ fontSize: footerFontSize, color: bodyLen >= cap ? '#b91c1c' : 'rgba(0,0,0,0.5)' }}>
