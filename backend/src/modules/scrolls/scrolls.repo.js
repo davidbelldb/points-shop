@@ -473,7 +473,7 @@ const COUNTRY_PHRASES = {
   Turkey: 'An-kara be honest, I could do with a snooze myself',
   Lebanon: 'Wishing you could Beirut here...',
   Syria: "It's as cold as isis up here...",
-  Iraq: "Iraq… and I roll. 'Cos I'm a roller, innit.",
+  Iraq: 'Between Iraq and a hard place...',
   Kuwait: 'Just Ku-wait and see… my face next week.',
   'United Arab Emirates': 'Emirate-ing south for Katie James',
   'Arabian Sea': 'Araaabian flights amiright?!',
