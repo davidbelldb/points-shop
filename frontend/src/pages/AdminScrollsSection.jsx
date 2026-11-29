@@ -366,16 +366,15 @@ function LiveScrollPreview({ settings }) {
     } finally { setSaving(false); }
   }
 
-  // Preview uses the unsaved draft so you can eyeball edits before committing.
-  const previewScroll = scroll ? { ...scroll, body: draft } : null;
-
   return (
     <div className="rounded-xl border border-sky-300 bg-sky-50 p-3">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-semibold text-sky-900">Live scroll — edit &amp; preview</p>
+          <p className="text-sm font-semibold text-sky-900">Live scroll — edit on the parchment</p>
           <p className="text-xs text-sky-700">
-            Rewrite the in-flight message and see it in the real reader. Editable until the crow lands.
+            Opens the in-flight scroll in the real reader and lets you rewrite the message right on the
+            parchment, exactly like composing. The seal saves. Editable until the crow lands; only the
+            body changes, never the “from / sent” header.
           </p>
         </div>
         <button
@@ -388,41 +387,34 @@ function LiveScrollPreview({ settings }) {
       </div>
 
       {scroll && (
-        <div className="mt-3 space-y-2">
+        <div className="mt-3 flex items-center justify-between gap-3">
           <p className="text-[11px] text-sky-700">
-            To {scroll.recipient_name || scroll.recipient_username || 'recipient'} · {Math.round(scroll.distance_km || 0).toLocaleString()} km
+            To {scroll.recipient_name || scroll.recipient_username || 'recipient'} · {len}/{cap} chars · {Math.round(scroll.distance_km || 0).toLocaleString()} km{dirty ? ' · unsaved' : ''}
           </p>
-          <textarea
-            value={draft}
-            onChange={(e) => setDraft(e.target.value.slice(0, cap))}
-            rows={5}
-            className="block w-full resize-none rounded-md border border-sky-300 bg-white px-2 py-1.5 text-sm focus:border-sky-500 focus:outline-none"
-          />
-          <div className="flex items-center justify-between">
-            <span className={`text-[11px] ${len >= cap ? 'text-red-600' : 'text-sky-600'}`}>{len}/{cap}</span>
-            <div className="flex gap-2">
-              <button
-                onClick={() => setOpen(true)}
-                className="rounded-md border border-sky-400 px-3 py-1 text-xs font-semibold text-sky-700 transition active:scale-95"
-              >
-                👁 Preview
-              </button>
-              <button
-                onClick={save}
-                disabled={!dirty || saving}
-                className="rounded-md bg-sky-600 px-4 py-1 text-xs font-semibold text-white transition active:scale-95 disabled:opacity-40"
-              >
-                {saving ? 'Saving…' : 'Save'}
-              </button>
-            </div>
-          </div>
+          <button
+            onClick={() => { setDraft(scroll.body || ''); setOpen(true); }}
+            className="shrink-0 rounded-md bg-sky-600 px-4 py-1.5 text-xs font-semibold text-white transition active:scale-95"
+          >
+            ✍️ Edit on parchment
+          </button>
         </div>
       )}
 
       {msg && <p className="mt-2 text-xs text-sky-800">{msg}</p>}
 
-      {open && previewScroll && (
-        <ScrollReader scroll={previewScroll} settings={settings || {}} onClose={() => setOpen(false)} />
+      {open && scroll && (
+        <ScrollReader
+          scroll={scroll}
+          settings={settings || {}}
+          editable
+          draft={draft}
+          onDraftChange={setDraft}
+          onSave={save}
+          saving={saving}
+          cap={cap}
+          savedMsg={!dirty && !saving ? 'saved' : null}
+          onClose={() => setOpen(false)}
+        />
       )}
     </div>
   );
