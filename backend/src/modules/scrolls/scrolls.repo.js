@@ -479,6 +479,8 @@ const COUNTRY_PHRASES = {
   Oman: "O-man.. I'm Sur I saw a Muscat down there...",
   'Arabian Sea': 'Araaabian Mauuuuuu-nly a couple days away...',
   'Arabian Sea II': 'Araaabian Flights > Araaabian Nights',
+  Agumbe: 'A-gum-be so tired when I get to Puducherry',
+  Kenkere: 'At this point, I bet David is Kenkere-ly missing you by now...',
   India: 'Head India clouds, thinking about that butt hole',
 };
 // Rotating verbs for countries without a bespoke line, so a many-beat flight
