@@ -41,7 +41,6 @@ function resolveRegion(query) {
 const MAX_TOTAL = 320;
 const SHRINK_AT = 70;
 const FULL_ROWS = 4;
-const SMALL_ROWS = 9;
 
 // Cap the message at MAX_TOTAL characters (manual newlines allowed, not counted).
 function capMessage(input) {
@@ -272,6 +271,16 @@ export default function ScrollComposeModal({ settings = {}, testMode = false, on
     }
   }
 
+  // Grow the message box to its content (like the reader) so nothing is clipped
+  // out of view — a full 320-char letter with line breaks shows end to end. Line
+  // breaks don't count toward the cap (capMessage), so the counter is visible-only.
+  const bodyLenNoNl = body.replace(/\n/g, '').length;
+  const isLong = bodyLenNoNl > SHRINK_AT;
+  const composeRows = Math.min(
+    15,
+    Math.max(FULL_ROWS, body.split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 30)), 0) + 1),
+  );
+
   const previewText = origin && dest
     ? `≈ ${Math.round(flight.km).toLocaleString()} km · arrives in ${humanizeSeconds(flight.secs)}`
     : dest
@@ -307,25 +316,26 @@ export default function ScrollComposeModal({ settings = {}, testMode = false, on
             New Sneaky Scroll
           </h2>
 
-          {/* gap so the message drops well inside the decorated frame */}
-          <div style={{ height: '21%' }} />
+          {/* gap so the message drops inside the decorated frame — tighter once the
+              message is long, to free the vertical room the extra lines need. */}
+          <div style={{ height: isLong ? '9%' : '21%' }} />
 
           <textarea
             autoFocus
             value={body}
             onChange={(e) => setBody(capMessage(e.target.value))}
             placeholder="Pen thy message…"
-            rows={body.replace(/\n/g, '').length > SHRINK_AT ? SMALL_ROWS : FULL_ROWS}
+            rows={composeRows}
             className="scroll-gradient-text w-full resize-none bg-transparent text-center leading-snug focus:outline-none"
             style={{
               fontFamily: font,
               whiteSpace: 'pre-wrap',
-              // Medium size once the message runs long, so up to 300 chars fit
+              // Medium size once the message runs long, so up to 320 chars fit
               // while staying readable.
-              fontSize: body.replace(/\n/g, '').length > SHRINK_AT ? '0.95rem' : '1.25rem',
+              fontSize: isLong ? '0.95rem' : '1.25rem',
             }}
           />
-          <div className="w-full text-center text-[11px] text-black/50" style={{ fontFamily: font }}>{body.replace(/\n/g, '').length}/{MAX_TOTAL}</div>
+          <div className="w-full text-center text-[11px] text-black/50" style={{ fontFamily: font }}>{bodyLenNoNl}/{MAX_TOTAL}</div>
 
           <div className="flex-1" />
 
