@@ -145,7 +145,7 @@ export default function ScrollReader({
           {/* Footer PINNED above the seal: char counter (edit) + destination/distance. */}
           <div
             className="absolute inset-x-0 flex flex-col items-center text-center"
-            style={{ bottom: '18%', paddingLeft: '12%', paddingRight: '12%', fontFamily: font }}
+            style={{ bottom: '22%', paddingLeft: '12%', paddingRight: '12%', fontFamily: font }}
           >
             {editable && (
               <span style={{ fontSize: footerFontSize, color: bodyLen >= cap ? '#b91c1c' : 'rgba(0,0,0,0.5)' }}>

@@ -336,7 +336,7 @@ export default function ScrollComposeModal({ settings = {}, testMode = false, on
 
           {/* Message box — fixed region between title and footer; scrolls internally
               if a letter runs long, so it can never overflow the frame. */}
-          <div className="absolute inset-x-0 overflow-y-auto" style={{ top: '18%', bottom: '38%', paddingLeft: '13%', paddingRight: '13%' }}>
+          <div className="absolute inset-x-0 overflow-y-auto" style={{ top: '22%', bottom: '36%', paddingLeft: '13%', paddingRight: '13%' }}>
             <textarea
               autoFocus
               value={body}
