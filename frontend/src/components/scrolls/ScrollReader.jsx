@@ -97,40 +97,45 @@ export default function ScrollReader({
         </div>
 
         {/* Message centred in the frame; destination + distance beneath (footer) */}
+        {/* Message — top-anchored, grows downward as it's written. */}
         <div
           className="absolute inset-x-0 flex flex-col items-center text-center"
-          style={{ top: '24%', bottom: '24%', paddingLeft: '16.5%', paddingRight: '16.5%' }}
+          style={{ top: '22%', paddingLeft: '16.5%', paddingRight: '16.5%' }}
         >
-          <div className="flex w-full flex-1 flex-col items-center justify-start">
-            {editable ? (
-              <>
-                <textarea
-                  autoFocus
-                  value={draft}
-                  onChange={(e) => onDraftChange?.(capBody(e.target.value, cap))}
-                  placeholder="Pen thy message…"
-                  rows={editRows}
-                  className="scroll-gradient-text w-full resize-none bg-transparent text-center focus:outline-none"
-                  style={{ fontFamily: font, fontSize: bodyFontSize, lineHeight: 1.5, whiteSpace: 'pre-wrap' }}
-                />
-                <span
-                  className="mt-1 text-[11px]"
-                  style={{ fontFamily: font, color: bodyLen >= cap ? '#b91c1c' : 'rgba(0,0,0,0.5)' }}
-                >
-                  {bodyLen}/{cap}{savedMsg ? ` · ${savedMsg}` : ''}
-                </span>
-              </>
-            ) : (
-              <p
-                className="scroll-gradient-text"
-                style={{ fontFamily: font, fontSize: bodyFontSize, lineHeight: 1.5, whiteSpace: 'pre-wrap' }}
-              >
-                {scroll.body}
-              </p>
-            )}
-          </div>
+          {editable ? (
+            <textarea
+              autoFocus
+              value={draft}
+              onChange={(e) => onDraftChange?.(capBody(e.target.value, cap))}
+              placeholder="Pen thy message…"
+              rows={editRows}
+              className="scroll-gradient-text w-full resize-none bg-transparent text-center focus:outline-none"
+              style={{ fontFamily: font, fontSize: bodyFontSize, lineHeight: 1.5, whiteSpace: 'pre-wrap' }}
+            />
+          ) : (
+            <p
+              className="scroll-gradient-text"
+              style={{ fontFamily: font, fontSize: bodyFontSize, lineHeight: 1.5, whiteSpace: 'pre-wrap' }}
+            >
+              {scroll.body}
+            </p>
+          )}
+        </div>
+
+        {/* Footer PINNED above the seal: char counter (edit mode) + destination and
+            distance. Fixed position so however long the letter runs, it can never
+            push these off the parchment. */}
+        <div
+          className="absolute inset-x-0 flex flex-col items-center text-center"
+          style={{ bottom: '24%', paddingLeft: '12%', paddingRight: '12%', fontFamily: font }}
+        >
+          {editable && (
+            <span className="text-[11px]" style={{ color: bodyLen >= cap ? '#b91c1c' : 'rgba(0,0,0,0.5)' }}>
+              {bodyLen}/{cap}{savedMsg ? ` · ${savedMsg}` : ''}
+            </span>
+          )}
           {destLine && (
-            <p className="mt-2 text-[11px] leading-tight text-black/70" style={{ fontFamily: font, marginBottom: '1.6rem' }}>to {destLine}</p>
+            <p className="mt-1 text-[11px] leading-tight text-black/70">to {destLine}</p>
           )}
         </div>
 
