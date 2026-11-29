@@ -100,7 +100,7 @@ export default function ScrollReader({
         {/* Message — top-anchored, grows downward as it's written. */}
         <div
           className="absolute inset-x-0 flex flex-col items-center text-center"
-          style={{ top: '22%', paddingLeft: '16.5%', paddingRight: '16.5%' }}
+          style={{ top: '25%', paddingLeft: '16.5%', paddingRight: '16.5%' }}
         >
           {editable ? (
             <textarea
