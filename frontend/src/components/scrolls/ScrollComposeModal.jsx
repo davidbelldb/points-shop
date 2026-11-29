@@ -270,12 +270,25 @@ export default function ScrollComposeModal({ settings = {}, testMode = false, on
     }
   }
 
-  // Body font in cqw (% of the parchment's own width), same tiers as the reader,
-  // so the composer renders at identical proportions on every screen and matches
-  // what the recipient sees. Line breaks don't count toward the cap (capMessage),
-  // so the counter is visible-chars only.
+  // Scale every text size off the parchment's MEASURED pixel width (not the
+  // viewport, not a CSS feature), so the composer renders at identical proportions
+  // on any device and matches what the recipient sees. Line breaks don't count
+  // toward the cap (capMessage), so the counter is visible-chars only.
+  const parchRef = useRef(null);
+  const [pw, setPw] = useState(0);
+  useEffect(() => {
+    const el = parchRef.current;
+    if (!el) return undefined;
+    const measure = () => setPw(el.clientWidth);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const px = (ratio, fb) => (pw ? `${Math.round(pw * ratio)}px` : fb);
+
   const bodyLenNoNl = body.replace(/\n/g, '').length;
-  const composeFontSize = bodyLenNoNl > SHRINK_AT ? '3.3cqw' : '4.6cqw';
+  const composeFontSize = px(bodyLenNoNl > SHRINK_AT ? 0.033 : 0.046, bodyLenNoNl > SHRINK_AT ? '1.05rem' : '1.5rem');
 
   const previewText = origin && dest
     ? `≈ ${Math.round(flight.km).toLocaleString()} km · arrives in ${humanizeSeconds(flight.secs)}`
@@ -306,10 +319,10 @@ export default function ScrollComposeModal({ settings = {}, testMode = false, on
           />
         )}
 
-        {/* Overlay container — container-query context so cqw = % of parchment width,
-            giving identical proportions on iOS and web. */}
-        <div className="absolute inset-0" style={{ containerType: 'inline-size', fontFamily: font }}>
-          <h2 className="absolute inset-x-0 text-center text-black" style={{ top: '6.5%', fontSize: '3.6cqw', letterSpacing: '0.5px' }}>
+        {/* Overlay container — ref measures the parchment width for px font scaling,
+            giving identical proportions on any device. */}
+        <div ref={parchRef} className="absolute inset-0" style={{ fontFamily: font }}>
+          <h2 className="absolute inset-x-0 text-center text-black" style={{ top: '6.5%', fontSize: px(0.036, '1.3rem'), letterSpacing: '0.5px' }}>
             New Sneaky Scroll
           </h2>
 
@@ -329,10 +342,10 @@ export default function ScrollComposeModal({ settings = {}, testMode = false, on
           {/* Footer — counter + destination + flight preview + seal, pinned near the
               bottom so the growing message can never shove them off the parchment. */}
           <div className="absolute inset-x-0 flex flex-col items-center text-center" style={{ bottom: '5%', paddingLeft: '12%', paddingRight: '12%' }}>
-            <div className="text-black/50" style={{ fontSize: '2.3cqw' }}>{bodyLenNoNl}/{MAX_TOTAL}</div>
+            <div className="text-black/50" style={{ fontSize: px(0.023, '0.72rem') }}>{bodyLenNoNl}/{MAX_TOTAL}</div>
             <DestinationPicker value={dest} onPick={setDest} font={font} />
-            <div className="mt-1 text-black/70" style={{ fontSize: '2.3cqw' }}>{previewText}</div>
-            {error && <p className="mt-1 text-red-700" style={{ fontSize: '2.3cqw' }}>{error}</p>}
+            <div className="mt-1 text-black/70" style={{ fontSize: px(0.023, '0.72rem') }}>{previewText}</div>
+            {error && <p className="mt-1 text-red-700" style={{ fontSize: px(0.023, '0.72rem') }}>{error}</p>}
 
             {/* Wax seal = send button */}
             <button

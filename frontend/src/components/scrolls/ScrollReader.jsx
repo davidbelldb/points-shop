@@ -1,18 +1,36 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { assetUrl } from './scrollAssets.js';
 
 const SCROLL_W = 1360;
 const SCROLL_H = 1542;
 const PARCHMENT_FALLBACK = 'linear-gradient(155deg, #f3e7c6 0%, #e8d39c 55%, #dcc488 100%)';
 
-// Font sizes are expressed in cqw — a percentage of the PARCHMENT'S OWN width
-// (the container), not the viewport. That way the scroll renders at identical
-// proportions on every screen (iOS WKWebView, desktop web, any size), instead of
-// drifting with vw as it did before and overflowing the frame on shorter screens.
-const FS_HEADER = '2.3cqw';
-const FS_FOOTER = '2.3cqw';
-const FS_BODY_LONG = '3.3cqw';   // 70+ visible chars
-const FS_BODY_SHORT = '4.6cqw';  // a short note
+// Font sizes are a FRACTION OF THE PARCHMENT'S MEASURED PIXEL WIDTH (see
+// useParchmentWidth below), not the viewport and not a CSS feature. That makes
+// the scroll render at identical proportions on literally any device — iPhone 15
+// Pro, 17 Pro, desktop, anything — because the text always scales with the
+// parchment itself. No reliance on container queries or vw.
+const R_HEADER = 0.023;
+const R_FOOTER = 0.023;
+const R_BODY_LONG = 0.033;   // 70+ visible chars
+const R_BODY_SHORT = 0.046;  // a short note
+
+// Track the parchment's rendered width in px, updating on load/resize/rotate, so
+// font sizes can be derived from it on every device.
+function useParchmentWidth() {
+  const ref = useRef(null);
+  const [w, setW] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const measure = () => setW(el.clientWidth);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, w];
+}
 
 // Cap the message at `cap` VISIBLE characters — manual line breaks are kept but
 // never counted (mirrors the composer's capMessage), so formatting newlines
@@ -44,7 +62,7 @@ function formatSent(ts) {
    view. The wax seal then acts as SAVE (via `onSave`); only the body changes, the
    "from …" line and "Sent …" stamp are never touched.
 
-   Layout: all overlay text is sized in cqw against the parchment container, and
+   Layout: all overlay text is sized off the parchment's measured width, and
    the message lives in a FIXED box (text-box) that scrolls internally if a letter
    is ever too long — so it can never spill over the pinned footer or the frame,
    and the admin edit view and the recipient's read view are the same render. */
@@ -56,6 +74,10 @@ export default function ScrollReader({
   const bgUrl = assetUrl(settings.scroll_bg_file);
   const sealStamped = assetUrl(settings.seal_stamped_file);
   const [sealBroken, setSealBroken] = useState(false);
+  const [wrapRef, pw] = useParchmentWidth();
+  // px helper — before the first measure, fall back to a sane rem so there's never
+  // a flash of zero-size text.
+  const px = (ratio, fallbackRem) => (pw ? `${Math.round(pw * ratio)}px` : fallbackRem);
 
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
@@ -67,7 +89,9 @@ export default function ScrollReader({
 
   const bodyText = editable ? draft : (scroll.body || '');
   const bodyLen = bodyText.replace(/\n/g, '').length;
-  const bodyFontSize = bodyLen > 70 ? FS_BODY_LONG : FS_BODY_SHORT;
+  const bodyFontSize = px(bodyLen > 70 ? R_BODY_LONG : R_BODY_SHORT, bodyLen > 70 ? '1.05rem' : '1.5rem');
+  const headerFontSize = px(R_HEADER, '0.72rem');
+  const footerFontSize = px(R_FOOTER, '0.72rem');
 
   const destLine = (scroll.dest_label || scroll.distance_km)
     ? `${scroll.dest_label || 'parts unknown'}${scroll.distance_km ? ` · ${Math.round(scroll.distance_km).toLocaleString()} km` : ''}`
@@ -87,14 +111,14 @@ export default function ScrollReader({
           />
         )}
 
-        {/* Overlay container — container-query context so cqw = % of parchment width. */}
-        <div className="absolute inset-0" style={{ containerType: 'inline-size' }}>
+        {/* Overlay container — ref measures the parchment width for px font scaling. */}
+        <div ref={wrapRef} className="absolute inset-0">
           {/* Origin + sent date — fixed header, never editable. */}
           <div className="absolute inset-x-0 text-center" style={{ top: '5.5%', fontFamily: font }}>
             {(scroll.from_label || scroll.origin_label) && (
-              <p className="italic text-black/60" style={{ fontSize: FS_HEADER }}>from {scroll.from_label || scroll.origin_label}</p>
+              <p className="italic text-black/60" style={{ fontSize: headerFontSize }}>from {scroll.from_label || scroll.origin_label}</p>
             )}
-            <p className="italic text-black/55" style={{ fontSize: FS_HEADER }}>Sent {formatSent(scroll.sent_at)}</p>
+            <p className="italic text-black/55" style={{ fontSize: headerFontSize }}>Sent {formatSent(scroll.sent_at)}</p>
           </div>
 
           {/* Message — fixed box between the header and the footer. Scrolls inside
@@ -124,12 +148,12 @@ export default function ScrollReader({
             style={{ bottom: '22%', paddingLeft: '12%', paddingRight: '12%', fontFamily: font }}
           >
             {editable && (
-              <span style={{ fontSize: FS_FOOTER, color: bodyLen >= cap ? '#b91c1c' : 'rgba(0,0,0,0.5)' }}>
+              <span style={{ fontSize: footerFontSize, color: bodyLen >= cap ? '#b91c1c' : 'rgba(0,0,0,0.5)' }}>
                 {bodyLen}/{cap}{savedMsg ? ` · ${savedMsg}` : ''}
               </span>
             )}
             {destLine && (
-              <p className="leading-tight text-black/70" style={{ fontSize: FS_FOOTER }}>to {destLine}</p>
+              <p className="leading-tight text-black/70" style={{ fontSize: footerFontSize }}>to {destLine}</p>
             )}
           </div>
 
