@@ -35,10 +35,10 @@ function resolveRegion(query) {
 }
 
 // Message constraints. Up to SHRINK_AT characters render at full size; beyond
-// that the text steps down to a medium size so up to MAX_TOTAL chars still fit
-// the parchment. The text wraps NATURALLY (CSS), so it always reflows to fill
+// that the text steps down to a medium size so up to MAX_TOTAL (300) chars still
+// fit the parchment. The text wraps NATURALLY (CSS), so it always reflows to fill
 // each line — no manual line management, no half-empty upper lines.
-const MAX_TOTAL = 200;
+const MAX_TOTAL = 300;
 const SHRINK_AT = 70;
 const FULL_ROWS = 4;
 const SMALL_ROWS = 9;
@@ -320,7 +320,7 @@ export default function ScrollComposeModal({ settings = {}, testMode = false, on
             style={{
               fontFamily: font,
               whiteSpace: 'pre-wrap',
-              // Medium size once the message runs long, so up to 200 chars fit
+              // Medium size once the message runs long, so up to 300 chars fit
               // while staying readable.
               fontSize: body.replace(/\n/g, '').length > SHRINK_AT ? '0.95rem' : '1.25rem',
             }}

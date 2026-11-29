@@ -993,6 +993,26 @@ export async function listPerchScrolls(recipientId) {
   return [...msgs, ...forecasts];
 }
 
+// Admin-only: the current live (in-flight) person-to-person scroll, WITH its body
+// exposed, so the admin can preview exactly what the recipient will see in the
+// real reader the moment it lands — without waiting for the flight or peeking at
+// the recipient's account. Picks the most recently sent scroll still in the air
+// (forecast scrolls excluded). Returns null when nothing is currently flying.
+export async function getLiveScrollPreview() {
+  const { rows } = await query(
+    `SELECT s.*,
+            a.name AS sender_name, a.username AS sender_username,
+            r.name AS recipient_name, r.username AS recipient_username
+       FROM scrolls s
+       JOIN accounts a ON a.id = s.sender_id
+       JOIN accounts r ON r.id = s.recipient_id
+      WHERE s.from_label IS NULL AND s.deliver_at > NOW()
+      ORDER BY s.sent_at DESC
+      LIMIT 1`,
+  );
+  return rows[0] ?? null;
+}
+
 // Every scroll between two people, both directions, oldest first — the native
 // Messages thread. Forecast scrolls (from_label set) stay out; they belong to
 // the tracker. A scroll you've been sent keeps its body hidden until its crow

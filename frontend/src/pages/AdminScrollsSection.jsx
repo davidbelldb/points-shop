@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { assetUrl } from '../components/scrolls/scrollAssets.js';
+import ScrollReader from '../components/scrolls/ScrollReader.jsx';
 
 const inputCls =
   'block w-full rounded-md border border-neutral-200 bg-white px-2 py-1.5 text-sm focus:border-amber-500 focus:outline-none';
@@ -326,6 +327,58 @@ function EnabledToggle({ enabled, onSaved }) {
   );
 }
 
+/* Opens the current live (in-flight) scroll in the REAL reader, with its body
+   shown, so you can preview exactly what the recipient will see the moment it
+   lands — background, font, text buffer and sizing all live. Uses the same
+   settings the app renders with. */
+function LiveScrollPreview({ settings }) {
+  const [loading, setLoading] = useState(false);
+  const [scroll, setScroll] = useState(null);
+  const [open, setOpen] = useState(false);
+  const [msg, setMsg] = useState(null);
+
+  async function preview() {
+    setLoading(true); setMsg(null);
+    try {
+      const { scroll: s } = await api.scrolls.livePreview();
+      if (!s) { setMsg('No scroll is in flight right now.'); return; }
+      setScroll(s);
+      setOpen(true);
+    } catch (e) {
+      setMsg(e.message || 'Could not load the live scroll.');
+    } finally { setLoading(false); }
+  }
+
+  return (
+    <div className="rounded-xl border border-sky-300 bg-sky-50 p-3">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <p className="text-sm font-semibold text-sky-900">Preview the live scroll</p>
+          <p className="text-xs text-sky-700">
+            Opens the current in-flight scroll in the real reader (body shown) — what she’ll see on arrival.
+          </p>
+        </div>
+        <button
+          onClick={preview}
+          disabled={loading}
+          className="shrink-0 rounded-full bg-sky-600 px-4 py-1.5 text-xs font-semibold text-white transition active:scale-95 disabled:opacity-40"
+        >
+          {loading ? '…' : '👁 Preview'}
+        </button>
+      </div>
+      {scroll && (
+        <p className="mt-2 text-[11px] text-sky-700">
+          To {scroll.recipient_name || scroll.recipient_username || 'recipient'} · {scroll.body?.length ?? 0} chars · {Math.round(scroll.distance_km || 0).toLocaleString()} km
+        </p>
+      )}
+      {msg && <p className="mt-2 text-xs text-sky-800">{msg}</p>}
+      {open && scroll && (
+        <ScrollReader scroll={scroll} settings={settings || {}} onClose={() => setOpen(false)} />
+      )}
+    </div>
+  );
+}
+
 export default function AdminScrollsSection() {
   const [config, setConfig] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -356,6 +409,8 @@ export default function AdminScrollsSection() {
         <span>🐦‍⬛ Open crow test harness</span>
         <span className="text-xs font-normal text-amber-700">sends to you →</span>
       </Link>
+
+      <LiveScrollPreview settings={config.settings} />
 
       <EnabledToggle enabled={!!config.settings?.enabled} onSaved={load} />
       <p className="text-xs text-neutral-500">

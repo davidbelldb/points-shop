@@ -1,7 +1,7 @@
 import {
   getSettings, getFrames, updateSettings, replaceFrames,
   createScroll, listReceived, listIncoming, listThread, unreadCount, markRead, resolveDueScrolls,
-  getActiveCrowFlights, listPerchScrolls, getScrollFlight, markSeen,
+  getActiveCrowFlights, listPerchScrolls, getScrollFlight, markSeen, getLiveScrollPreview,
   streetsAlong, streetMessage, WAYPOINT_FRACS, LANDING_FRAC,
   haversineKm, flightSeconds,
   pushStreetSubtitleUpdates, reissueStaleCrowActivities, saveLiveActivityToken,
@@ -64,6 +64,14 @@ export default async function scrollRoutes(fastify) {
     }
     const frames = Array.isArray(req.body?.frames) ? req.body.frames : [];
     return replaceFrames(layer, frames);
+  });
+
+  // Admin-only: preview the current live (in-flight) scroll with its body shown,
+  // so the admin can see exactly what the recipient's reader will render on
+  // arrival. Returns { scroll: null } when nothing is flying.
+  fastify.get('/api/scrolls/admin/live-preview', async (req, reply) => {
+    if (!isAdmin(req)) return reply.code(403).send({ error: 'Admin only' });
+    return { scroll: await getLiveScrollPreview() };
   });
 
   // ----- Daily weather forecast scroll (admin-only config) -----
