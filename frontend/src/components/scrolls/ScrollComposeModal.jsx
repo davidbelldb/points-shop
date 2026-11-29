@@ -287,8 +287,16 @@ export default function ScrollComposeModal({ settings = {}, testMode = false, on
   }, []);
   const px = (ratio, fb) => (pw ? `${Math.round(pw * ratio)}px` : fb);
 
+  // The composer has less vertical room than the reader (it also holds the
+  // destination picker + send seal), so the font auto-fits by length to keep the
+  // WHOLE message visible while composing — no scrolling, nothing hidden. The
+  // recipient's reader (and the admin "as she'll see it") render at full size.
   const bodyLenNoNl = body.replace(/\n/g, '').length;
-  const composeFontSize = px(bodyLenNoNl > SHRINK_AT ? 0.0363 : 0.0506, bodyLenNoNl > SHRINK_AT ? '1.15rem' : '1.65rem');
+  const composeRatio = bodyLenNoNl <= 70 ? 0.050
+    : bodyLenNoNl <= 160 ? 0.0363
+      : bodyLenNoNl <= 240 ? 0.031
+        : 0.027;
+  const composeFontSize = px(composeRatio, '1.1rem');
 
   const previewText = origin && dest
     ? `≈ ${Math.round(flight.km).toLocaleString()} km · arrives in ${humanizeSeconds(flight.secs)}`
@@ -328,7 +336,7 @@ export default function ScrollComposeModal({ settings = {}, testMode = false, on
 
           {/* Message box — fixed region between title and footer; scrolls internally
               if a letter runs long, so it can never overflow the frame. */}
-          <div className="absolute inset-x-0 overflow-y-auto" style={{ top: '24%', bottom: '44%', paddingLeft: '13%', paddingRight: '13%' }}>
+          <div className="absolute inset-x-0 overflow-y-auto" style={{ top: '18%', bottom: '38%', paddingLeft: '13%', paddingRight: '13%' }}>
             <textarea
               autoFocus
               value={body}
