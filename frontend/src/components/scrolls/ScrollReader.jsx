@@ -126,7 +126,7 @@ export default function ScrollReader({
               anything. Top-anchored, like a letter. */}
           <div
             className="absolute inset-x-0 overflow-y-auto"
-            style={{ top: '17%', bottom: '30%', paddingLeft: '16.5%', paddingRight: '16.5%' }}
+            style={{ top: '22%', bottom: '28%', paddingLeft: '16.5%', paddingRight: '16.5%' }}
           >
             {editable ? (
               <textarea
