@@ -478,6 +478,7 @@ const COUNTRY_PHRASES = {
   'United Arab Emirates': "Don't mind me.. just Emirate-ing south for the winter.",
   Oman: "O-man.. I'm Sur I saw a Muscat down there...",
   'Arabian Sea': 'Araaabian Mauuuuuu-nly a couple days away...',
+  'Arabian Sea II': 'Araaabian Flights > Araaabian Nights',
   India: 'Head India clouds, thinking about that butt hole',
 };
 // Rotating verbs for countries without a bespoke line, so a many-beat flight
