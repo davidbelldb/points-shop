@@ -288,7 +288,7 @@ export default function ScrollComposeModal({ settings = {}, testMode = false, on
   const px = (ratio, fb) => (pw ? `${Math.round(pw * ratio)}px` : fb);
 
   const bodyLenNoNl = body.replace(/\n/g, '').length;
-  const composeFontSize = px(bodyLenNoNl > SHRINK_AT ? 0.033 : 0.046, bodyLenNoNl > SHRINK_AT ? '1.05rem' : '1.5rem');
+  const composeFontSize = px(bodyLenNoNl > SHRINK_AT ? 0.0363 : 0.0506, bodyLenNoNl > SHRINK_AT ? '1.15rem' : '1.65rem');
 
   const previewText = origin && dest
     ? `≈ ${Math.round(flight.km).toLocaleString()} km · arrives in ${humanizeSeconds(flight.secs)}`
@@ -328,7 +328,7 @@ export default function ScrollComposeModal({ settings = {}, testMode = false, on
 
           {/* Message box — fixed region between title and footer; scrolls internally
               if a letter runs long, so it can never overflow the frame. */}
-          <div className="absolute inset-x-0 overflow-y-auto" style={{ top: '21%', bottom: '44%', paddingLeft: '15%', paddingRight: '15%' }}>
+          <div className="absolute inset-x-0 overflow-y-auto" style={{ top: '24%', bottom: '44%', paddingLeft: '15%', paddingRight: '15%' }}>
             <textarea
               autoFocus
               value={body}

@@ -12,8 +12,8 @@ const PARCHMENT_FALLBACK = 'linear-gradient(155deg, #f3e7c6 0%, #e8d39c 55%, #dc
 // parchment itself. No reliance on container queries or vw.
 const R_HEADER = 0.023;
 const R_FOOTER = 0.023;
-const R_BODY_LONG = 0.033;   // 70+ visible chars
-const R_BODY_SHORT = 0.046;  // a short note
+const R_BODY_LONG = 0.0363;  // 70+ visible chars
+const R_BODY_SHORT = 0.0506; // a short note
 
 // Track the parchment's rendered width in px, updating on load/resize/rotate, so
 // font sizes can be derived from it on every device.
@@ -126,7 +126,7 @@ export default function ScrollReader({
               anything. Top-anchored, like a letter. */}
           <div
             className="absolute inset-x-0 overflow-y-auto"
-            style={{ top: '22%', bottom: '28%', paddingLeft: '16.5%', paddingRight: '16.5%' }}
+            style={{ top: '25%', bottom: '28%', paddingLeft: '16.5%', paddingRight: '16.5%' }}
           >
             {editable ? (
               <textarea
