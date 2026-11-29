@@ -35,12 +35,11 @@ function resolveRegion(query) {
 }
 
 // Message constraints. Up to SHRINK_AT characters render at full size; beyond
-// that the text steps down to a medium size so up to MAX_TOTAL (300) chars still
-// fit the parchment. The text wraps NATURALLY (CSS), so it always reflows to fill
-// each line — no manual line management, no half-empty upper lines.
+// that the text steps down to a medium size so up to MAX_TOTAL chars still fit
+// the parchment. The text wraps NATURALLY (CSS) and lives in a fixed, internally
+// scrolling box, so it always fits the frame on any screen.
 const MAX_TOTAL = 320;
 const SHRINK_AT = 70;
-const FULL_ROWS = 4;
 
 // Cap the message at MAX_TOTAL characters (manual newlines allowed, not counted).
 function capMessage(input) {
@@ -271,15 +270,12 @@ export default function ScrollComposeModal({ settings = {}, testMode = false, on
     }
   }
 
-  // Grow the message box to its content (like the reader) so nothing is clipped
-  // out of view — a full 320-char letter with line breaks shows end to end. Line
-  // breaks don't count toward the cap (capMessage), so the counter is visible-only.
+  // Body font in cqw (% of the parchment's own width), same tiers as the reader,
+  // so the composer renders at identical proportions on every screen and matches
+  // what the recipient sees. Line breaks don't count toward the cap (capMessage),
+  // so the counter is visible-chars only.
   const bodyLenNoNl = body.replace(/\n/g, '').length;
-  const isLong = bodyLenNoNl > SHRINK_AT;
-  const composeRows = Math.min(
-    15,
-    Math.max(FULL_ROWS, body.split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 30)), 0) + 1),
-  );
+  const composeFontSize = bodyLenNoNl > SHRINK_AT ? '3.3cqw' : '4.6cqw';
 
   const previewText = origin && dest
     ? `≈ ${Math.round(flight.km).toLocaleString()} km · arrives in ${humanizeSeconds(flight.secs)}`
@@ -310,68 +306,61 @@ export default function ScrollComposeModal({ settings = {}, testMode = false, on
           />
         )}
 
-        {/* Overlaid content, inset to the parchment's writable area. */}
-        <div className="absolute inset-0 flex flex-col items-center text-center" style={{ padding: '5.5% 14% 7%' }}>
-          <h2 className="text-2xl text-black" style={{ fontFamily: font, letterSpacing: '0.5px', position: 'relative', top: '1px' }}>
+        {/* Overlay container — container-query context so cqw = % of parchment width,
+            giving identical proportions on iOS and web. */}
+        <div className="absolute inset-0" style={{ containerType: 'inline-size', fontFamily: font }}>
+          <h2 className="absolute inset-x-0 text-center text-black" style={{ top: '6.5%', fontSize: '3.6cqw', letterSpacing: '0.5px' }}>
             New Sneaky Scroll
           </h2>
 
-          {/* gap so the message drops inside the decorated frame — tighter once the
-              message is long, to free the vertical room the extra lines need. */}
-          <div style={{ height: isLong ? '9%' : '21%' }} />
-
-          <textarea
-            autoFocus
-            value={body}
-            onChange={(e) => setBody(capMessage(e.target.value))}
-            placeholder="Pen thy message…"
-            rows={composeRows}
-            className="scroll-gradient-text w-full resize-none bg-transparent text-center leading-snug focus:outline-none"
-            style={{
-              fontFamily: font,
-              whiteSpace: 'pre-wrap',
-              // Medium size once the message runs long, so up to 320 chars fit
-              // while staying readable.
-              fontSize: isLong ? '0.95rem' : '1.25rem',
-            }}
-          />
-          <div className="w-full text-center text-[11px] text-black/50" style={{ fontFamily: font }}>{bodyLenNoNl}/{MAX_TOTAL}</div>
-
-          <div className="flex-1" />
-
-          <DestinationPicker value={dest} onPick={setDest} font={font} />
-          <div className="mt-1 text-center text-xs text-black/70" style={{ fontFamily: font }}>
-            {previewText}
+          {/* Message box — fixed region between title and footer; scrolls internally
+              if a letter runs long, so it can never overflow the frame. */}
+          <div className="absolute inset-x-0 overflow-y-auto" style={{ top: '16%', bottom: '44%', paddingLeft: '15%', paddingRight: '15%' }}>
+            <textarea
+              autoFocus
+              value={body}
+              onChange={(e) => setBody(capMessage(e.target.value))}
+              placeholder="Pen thy message…"
+              className="scroll-gradient-text h-full w-full resize-none bg-transparent text-center focus:outline-none"
+              style={{ fontFamily: font, fontSize: composeFontSize, lineHeight: 1.5, whiteSpace: 'pre-wrap' }}
+            />
           </div>
 
-          {error && <p className="mt-1 text-center text-xs text-red-700">{error}</p>}
+          {/* Footer — counter + destination + flight preview + seal, pinned near the
+              bottom so the growing message can never shove them off the parchment. */}
+          <div className="absolute inset-x-0 flex flex-col items-center text-center" style={{ bottom: '5%', paddingLeft: '12%', paddingRight: '12%' }}>
+            <div className="text-black/50" style={{ fontSize: '2.3cqw' }}>{bodyLenNoNl}/{MAX_TOTAL}</div>
+            <DestinationPicker value={dest} onPick={setDest} font={font} />
+            <div className="mt-1 text-black/70" style={{ fontSize: '2.3cqw' }}>{previewText}</div>
+            {error && <p className="mt-1 text-red-700" style={{ fontSize: '2.3cqw' }}>{error}</p>}
 
-          {/* Wax seal = send button */}
-          <button
-            type="button"
-            onClick={fireSend}
-            disabled={!body.trim() || sending}
-            title="Seal & send"
-            className="relative mt-2 flex h-20 w-20 items-center justify-center rounded-full transition active:scale-95 disabled:opacity-40"
-          >
-            <span
-              className="relative flex h-20 w-20 items-center justify-center"
-              style={{ animation: stamping ? 'scroll-seal-stamp 0.55s cubic-bezier(0.3,1.5,0.5,1) both' : undefined }}
+            {/* Wax seal = send button */}
+            <button
+              type="button"
+              onClick={fireSend}
+              disabled={!body.trim() || sending}
+              title="Seal & send"
+              className="relative mt-2 flex h-20 w-20 items-center justify-center rounded-full transition active:scale-95 disabled:opacity-40"
             >
-              {(() => {
-                const url = stamping ? (sealStamped || sealOpen) : sealOpen;
-                return url && !sealBroken
-                  ? <img src={url} alt="wax seal" onError={() => setSealBroken(true)} className="h-20 w-20 object-contain" draggable={false} />
-                  : <span className="h-16 w-16 rounded-full shadow-lg" style={{ background: 'radial-gradient(circle at 35% 30%, #b3402f, #7c1d12)' }} />;
-              })()}
               <span
-                className="pointer-events-none absolute inset-0 flex items-center justify-center text-base font-bold tracking-[0.06em]"
-                style={{ color: '#ffffff', textShadow: '0 1px 3px rgba(60,15,5,0.7)', fontFamily: font }}
+                className="relative flex h-20 w-20 items-center justify-center"
+                style={{ animation: stamping ? 'scroll-seal-stamp 0.55s cubic-bezier(0.3,1.5,0.5,1) both' : undefined }}
               >
-                {sending ? '···' : 'Seal'}
+                {(() => {
+                  const url = stamping ? (sealStamped || sealOpen) : sealOpen;
+                  return url && !sealBroken
+                    ? <img src={url} alt="wax seal" onError={() => setSealBroken(true)} className="h-20 w-20 object-contain" draggable={false} />
+                    : <span className="h-16 w-16 rounded-full shadow-lg" style={{ background: 'radial-gradient(circle at 35% 30%, #b3402f, #7c1d12)' }} />;
+                })()}
+                <span
+                  className="pointer-events-none absolute inset-0 flex items-center justify-center text-base font-bold tracking-[0.06em]"
+                  style={{ color: '#ffffff', textShadow: '0 1px 3px rgba(60,15,5,0.7)', fontFamily: font }}
+                >
+                  {sending ? '···' : 'Seal'}
+                </span>
               </span>
-            </span>
-          </button>
+            </button>
+          </div>
         </div>
       </div>
     </div>
