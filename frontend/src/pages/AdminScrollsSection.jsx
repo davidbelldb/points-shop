@@ -339,7 +339,7 @@ function LiveScrollPreview({ settings }) {
   const [open, setOpen] = useState(false);
   const [msg, setMsg] = useState(null);
 
-  const cap = Number(settings?.max_chars) || 300;
+  const cap = Number(settings?.max_chars) || 320;
   const len = draft.replace(/\n/g, '').length;
   const dirty = scroll && draft !== (scroll.body || '');
 

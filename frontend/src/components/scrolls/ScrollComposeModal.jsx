@@ -38,7 +38,7 @@ function resolveRegion(query) {
 // that the text steps down to a medium size so up to MAX_TOTAL (300) chars still
 // fit the parchment. The text wraps NATURALLY (CSS), so it always reflows to fill
 // each line — no manual line management, no half-empty upper lines.
-const MAX_TOTAL = 300;
+const MAX_TOTAL = 320;
 const SHRINK_AT = 70;
 const FULL_ROWS = 4;
 const SMALL_ROWS = 9;

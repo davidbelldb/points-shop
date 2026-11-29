@@ -1022,7 +1022,7 @@ export async function updateScrollBody(scrollId, body) {
   const text = String(body ?? '').trim();
   if (!text) { const e = new Error('Scroll body required'); e.statusCode = 400; throw e; }
   const settings = await getSettings();
-  const cap = Number(settings?.max_chars) || 300;
+  const cap = Number(settings?.max_chars) || 320;
   if (text.replace(/\n/g, '').length > cap) {
     const e = new Error(`Scroll exceeds ${cap} characters`); e.statusCode = 400; throw e;
   }

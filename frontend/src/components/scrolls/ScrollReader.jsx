@@ -38,7 +38,7 @@ function formatSent(ts) {
    body changes; the "from …" line and "Sent …" stamp are never touched. */
 export default function ScrollReader({
   scroll, settings = {}, onClose,
-  editable = false, draft = '', onDraftChange, onSave, saving = false, cap = 300, savedMsg,
+  editable = false, draft = '', onDraftChange, onSave, saving = false, cap = 320, savedMsg,
 }) {
   const font = `${settings.scroll_font || 'AnandaNamaste'}, "UnifrakturMaguntia", "Cinzel Decorative", Georgia, serif`;
   const bgUrl = assetUrl(settings.scroll_bg_file);
