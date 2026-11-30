@@ -483,7 +483,7 @@ const COUNTRY_PHRASES = {
   Agumbe: 'A-gum-be so tired when I get to Puducherry',
   Karnataka: 'Sorry, I Karn-a-taka right now...',
   India: 'Head India clouds, thinking about that butt hole',
-  Puducherry: "You've absolutely poo'd your cherry. Cherries are officially out.",
+  Puducherry: "Poo'd a cherry, and then some. Cherries are out.",
 };
 // Rotating verbs for countries without a bespoke line, so a many-beat flight
 // doesn't repeat the same phrasing; the very first beat gets a "Setting out" opener.
