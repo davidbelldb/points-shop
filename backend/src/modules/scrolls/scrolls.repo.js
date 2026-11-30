@@ -477,7 +477,7 @@ const COUNTRY_PHRASES = {
   Kuwait: 'Just Ku-wait and see… my face next week.',
   'United Arab Emirates': 'Emirate-ing to India on a wing and a morning prayer...',
   Oman: "O-man.. I'm Sur I just saw a Muscat down there...",
-  'Oman II': 'Oh, look the Arabian Sea. How.. Oman-ous..',
+  'Oman II': 'The Arabian Sea.. very Oman-ous..',
   'Arabian Sea': 'Muscat.. also known as the Araaaabian Maaaaau',
   'Arabian Sea II': 'Araaabian Flights > Araaabian Nights',
   Agumbe: 'A-gum-be so tired when I get to Puducherry',
