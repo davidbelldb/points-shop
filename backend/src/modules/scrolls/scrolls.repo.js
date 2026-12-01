@@ -479,7 +479,7 @@ const COUNTRY_PHRASES = {
   Oman: "O-man.. I'm Sur I just saw a Muscat down there...",
   'Oman II': "Out here in the arabian sea.. and it's all rather.. oman-ous..",
   'Arabian Sea': 'Muscat.. also known as the Araaaabian Maaaaau',
-  GOA: 'My think my wings are Goa-ing numb..',
+  GOA: 'I think my wings are goa-ing numb',
   Agumbe: 'A-gum-be so tired when I get to Puducherry',
   Karnataka: 'Sorry, I Karn-a-taka right now...',
   India: 'Head India clouds, thinking about that butt hole',
