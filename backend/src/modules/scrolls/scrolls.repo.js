@@ -482,7 +482,7 @@ const COUNTRY_PHRASES = {
   GOA: 'Okay, I think my wings are goa-ing numb now...',
   Agumbe: 'A-gum-be so tired when I get to Puducherry',
   Karnataka: 'Sorry, I Karn-a-taka right now...',
-  India: 'Head India clouds, thinking about that butt hole',
+  India: 'Head Indi-a clouds, thinking about that butt hole',
   Puducherry: "Poo'd a cherry, and then some. Cherries are out.",
 };
 // Rotating verbs for countries without a bespoke line, so a many-beat flight
