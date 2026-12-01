@@ -490,17 +490,18 @@ const COUNTRY_PHRASES = {
 const COUNTRY_LEADS = ['Now over', 'Crossing', 'Passing over', 'Soaring over', 'Gliding across', 'Sailing over'];
 function countryNarration(scroll, nodePhase, countryStep) {
   const list = Array.isArray(scroll.route_countries) ? scroll.route_countries : null;
-  if (nodePhase >= 4) {
-    // Landing beat: use the destination country's bespoke line if there is one
-    // (the last named country in the route), so it's the final thing shown — else
-    // the default "coming in to land".
-    const destCountry = list ? [...list].reverse().find(Boolean) : null;
-    if (destCountry && COUNTRY_PHRASES[destCountry]) return COUNTRY_PHRASES[destCountry];
-    return `Coming in to land at ${scroll.dest_label || 'its destination'}`;
-  }
   const country = list && countryStep > 0 ? list[countryStep - 1] : null;
+
+  // The current country-sample beat ALWAYS wins if it has a bespoke line — so the
+  // dense late beats (GOA, Agumbe, Karnataka, India, Puducherry) each show in turn
+  // right up to the coast, instead of being steamrolled by the landing branch
+  // jumping straight to the final country's pun.
+  if (country && COUNTRY_PHRASES[country]) return COUNTRY_PHRASES[country];
+
+  // Landing beat with no bespoke line for the current country → coming in to land.
+  if (nodePhase >= 4) return `Coming in to land at ${scroll.dest_label || 'its destination'}`;
+
   if (!country) return countryStep > 0 ? 'Out over the open sea' : '';
-  if (COUNTRY_PHRASES[country]) return COUNTRY_PHRASES[country];
   if (countryStep === 1) return `Setting out over ${country}`;
   return `${COUNTRY_LEADS[(countryStep - 2) % COUNTRY_LEADS.length]} ${country}`;
 }
