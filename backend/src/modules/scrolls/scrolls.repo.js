@@ -129,7 +129,14 @@ async function startLiveActivityFor(scroll) {
   try {
     // Respect the recipient's mute window — no new Live Activity while muted.
     if (await isMuted(scroll.recipient_id)) { console.warn(`[crow-la] ${scroll.id} muted — skipped`); return; }
-    const targets = await bothPartyPtsTokens(scroll.recipient_id, scroll.sender_id);
+    // The sender-mirror (card on the sender's lock screen too) is for the romantic
+    // person-to-person flight only. Forecast scrolls (from_label set) go to the
+    // actual recipient alone — otherwise every daily weather scroll to every
+    // household account also lands a card on the admin/sender's phone (4+ a
+    // morning) and the push-to-start burst starves the real flight's re-issue.
+    const targets = scroll.from_label
+      ? await ptsTokensByApp(scroll.recipient_id)
+      : await bothPartyPtsTokens(scroll.recipient_id, scroll.sender_id);
     if (!targets.length) { console.warn(`[crow-la] ${scroll.id} no pts token for ${scroll.recipient_id}`); return; }
     console.log(`[crow-la] ${scroll.id} start: ${targets.length} target(s) [${targets.map((t) => (t.sandbox ? 'sandbox' : 'prod')).join(', ')}] bundle=${targets.map((t) => t.bundleId).join(',')}`);
     const arrivesAtMs = new Date(scroll.deliver_at).getTime();
@@ -597,7 +604,11 @@ export async function reissueStaleCrowActivities() {
     try {
       // Muted → let the card lapse rather than re-raising it.
       if (await isMuted(s.recipient_id)) continue;
-      const targets = await bothPartyPtsTokens(s.recipient_id, s.sender_id);
+      // Forecast scrolls go to the recipient only (no sender-mirror) — see
+      // startLiveActivityFor. Keeps weather cards off the sender's lock screen.
+      const targets = s.from_label
+        ? await ptsTokensByApp(s.recipient_id)
+        : await bothPartyPtsTokens(s.recipient_id, s.sender_id);
       if (!targets.length) continue;
 
       // The broadcast channel + its manage/send hosts must match the device's
